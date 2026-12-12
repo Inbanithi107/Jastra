@@ -14,6 +14,13 @@ import io.github.inbanithi.jastra.assembler.instruction.compare.CompareGreaterTh
 import io.github.inbanithi.jastra.assembler.instruction.compare.CompareLessThenInstruction;
 import io.github.inbanithi.jastra.assembler.instruction.compare.CompareLessThenOrEqualInstruction;
 import io.github.inbanithi.jastra.assembler.instruction.compare.CompareNotEqualInstruction;
+import io.github.inbanithi.jastra.assembler.instruction.java.GetJavaFieldInstruction;
+import io.github.inbanithi.jastra.assembler.instruction.java.GetJavaStaticFieldInstruction;
+import io.github.inbanithi.jastra.assembler.instruction.java.InvokeJavaMethodInstruction;
+import io.github.inbanithi.jastra.assembler.instruction.java.NewInstanceInstruction;
+import io.github.inbanithi.jastra.assembler.instruction.java.InvokeJavaStaticMethodInstruction;
+import io.github.inbanithi.jastra.assembler.instruction.java.SetJavaFieldInstruction;
+import io.github.inbanithi.jastra.assembler.instruction.java.SetJavaStaticFieldInstruction;
 import io.github.inbanithi.jastra.assembler.instruction.jump.JumpIfNotZeroInstruction;
 import io.github.inbanithi.jastra.assembler.instruction.jump.JumpIfZeroInstruction;
 import io.github.inbanithi.jastra.assembler.instruction.jump.JumpInstruction;
@@ -207,6 +214,41 @@ public class FunctionBuilder {
         body.build(this);
         instructions.add(new JumpInstruction(startLabel));
         instructions.add(new LabelInstruction(endLabel));
+        return this;
+    }
+
+    public FunctionBuilder newJavaInstance() {
+        instructions.add(new NewInstanceInstruction());
+        return this;
+    }
+
+    public FunctionBuilder invokeJavaMethod() {
+        instructions.add(new InvokeJavaMethodInstruction());
+        return this;
+    }
+
+    public FunctionBuilder invokeJavaStaticMethod() {
+        instructions.add(new InvokeJavaStaticMethodInstruction());
+        return this;
+    }
+
+    public FunctionBuilder getJavaField() {
+        instructions.add(new GetJavaFieldInstruction());
+        return this;
+    }
+
+    public FunctionBuilder getJavaStaticField(){
+        instructions.add(new GetJavaStaticFieldInstruction());
+        return this;
+    }
+
+    public FunctionBuilder setJavaField() {
+        instructions.add(new SetJavaFieldInstruction());
+        return this;
+    }
+
+    public FunctionBuilder setJavaStaticField() {
+        instructions.add(new SetJavaStaticFieldInstruction());
         return this;
     }
 

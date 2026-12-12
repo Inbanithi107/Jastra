@@ -1,5 +1,6 @@
 package io.github.inbanithi.jastra.core;
 
+import io.github.inbanithi.jastra.interop.JavaBridge;
 import io.github.inbanithi.jastra.loader.ApplicationModuleLoader;
 import io.github.inbanithi.jastra.loader.ModuleLoader;
 import io.github.inbanithi.jastra.runtime.JastraRuntime;
@@ -23,12 +24,15 @@ public class JastraVirtualMachine extends Vm {
 
     private final Path root;
 
+    public JavaBridge javaBridge;
+
     public JastraVirtualMachine(String name) {
         root = Paths.get("").normalize().toAbsolutePath();
         this.loader = new ApplicationModuleLoader();
         this.modules = new HashMap<>();
         this.mainModule = loadModule(name);
         modules.put(name, mainModule);
+        javaBridge = new JavaBridge(root);
     }
 
     public Module loadModule(String name){

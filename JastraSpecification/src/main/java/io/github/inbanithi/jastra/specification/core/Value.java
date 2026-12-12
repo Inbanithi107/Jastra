@@ -46,6 +46,10 @@ public final class Value {
         return new Value(Type.NULL, null);
     }
 
+    public static Value ofJavaObject(Object object) {
+        return new Value(Type.JAVA_OBJECT, object);
+    }
+
     public Type type() {
         return type;
     }

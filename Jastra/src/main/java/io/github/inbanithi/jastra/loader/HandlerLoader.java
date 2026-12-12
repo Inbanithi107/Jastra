@@ -16,6 +16,13 @@ import io.github.inbanithi.jastra.handler.compare.CompareGreaterThenOrEqualHandl
 import io.github.inbanithi.jastra.handler.compare.CompareLessThenHandler;
 import io.github.inbanithi.jastra.handler.compare.CompareLessThenOrEqualHandler;
 import io.github.inbanithi.jastra.handler.compare.CompareNotEqualHandler;
+import io.github.inbanithi.jastra.handler.java.GetJavaFieldHandler;
+import io.github.inbanithi.jastra.handler.java.GetJavaStaticFieldHandler;
+import io.github.inbanithi.jastra.handler.java.InvokeJavaStaticMethod;
+import io.github.inbanithi.jastra.handler.java.InvokeMethodHandler;
+import io.github.inbanithi.jastra.handler.java.NewInstanceHandler;
+import io.github.inbanithi.jastra.handler.java.SetJavaFieldHandler;
+import io.github.inbanithi.jastra.handler.java.SetJavaStaticFieldHandler;
 import io.github.inbanithi.jastra.handler.jump.JumpHandler;
 import io.github.inbanithi.jastra.handler.jump.JumpIfNotZeroHandler;
 import io.github.inbanithi.jastra.handler.jump.JumpIfZeroHandler;
@@ -58,6 +65,7 @@ public class HandlerLoader {
         getCompareHandler(handlers);
         getOperandStackHandler(handlers);
         getArrayHandler(handlers);
+        getJavaHandlers(handlers);
         return handlers;
     }
 
@@ -79,6 +87,16 @@ public class HandlerLoader {
         handlers[OpCode.Array.NEW_ARRAY] = new NewArrayHandler();
         handlers[OpCode.Array.STORE_VALUE] = new StoreArrayValueHandler();
         handlers[OpCode.Array.LOAD_VALUE] = new LoadArrayValueHandler();
+    }
+
+    public static void getJavaHandlers(Handler[] handlers) {
+        handlers[OpCode.Java.NEW_INSTANCE] = new NewInstanceHandler();
+        handlers[OpCode.Java.INVOKE] = new InvokeMethodHandler();
+        handlers[OpCode.Java.INVOKE_STATIC] = new InvokeJavaStaticMethod();
+        handlers[OpCode.Java.GET_FIELD] = new GetJavaFieldHandler();
+        handlers[OpCode.Java.SET_FIELD] = new SetJavaFieldHandler();
+        handlers[OpCode.Java.GET_STATIC_FIELD] = new GetJavaStaticFieldHandler();
+        handlers[OpCode.Java.SET_STATIC_FIELD] = new SetJavaStaticFieldHandler();
     }
 
 }

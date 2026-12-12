@@ -78,4 +78,9 @@ public class Frame {
         return fetchByte()!=0;
     }
 
+    public int fetchShort(){
+        return ((fetchByte() & 0xFF) << 8
+                | (fetchByte() & 0xFF));
+    }
+
 }

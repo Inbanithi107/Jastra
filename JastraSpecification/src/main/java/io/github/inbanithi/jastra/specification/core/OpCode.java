@@ -64,4 +64,20 @@ public final class OpCode {
 
     }
 
+    public static class Java {
+        public static int NEW_INSTANCE = 0xB1;
+
+        public static int INVOKE = 0xB2;
+
+        public static int INVOKE_STATIC = 0xB3;
+
+        public static int GET_FIELD = 0xB4;
+
+        public static int SET_FIELD = 0xB5;
+
+        public static int GET_STATIC_FIELD = 0xB6;
+
+        public static int SET_STATIC_FIELD = 0xB8;
+    }
+
 }
