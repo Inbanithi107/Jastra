@@ -1,100 +1,122 @@
 grammar Jastra;
 
 program :
-        constDeclration? functionDeclration* EOF;
+        statement*;
 
-functionDeclration :
-        FUN ID INTEGER COLON statement*;
+statement:
+        functionDeclrationStatement
+        | expression
+        ;
 
-constDeclration: 'GLOBALS' '{' constants* '}';
+functionDeclrationStatement:
+                        FUN Identifier LPAREN parameterList? RPAREN
+                                 (COLON type)? block;
+parameterList
+    : parameter (COMMA parameter)*;
 
-constants: ID '=' (STRING|INTEGER|FLOAT) ';';
+parameter
+    : Identifier COLON type;
 
-statement :
-        storeStatement
-        | popAndStoreinRegisterStatement
-        | loadStatement
-        | loadFromConstantStatement
-        | pushStatement
-        | popStatement
-        | printStatement
-        | arithmeticStatement
-        | compareStatement
-        | conditionalStatement
-        | loopStatement
-        | callStatement
-        | callExternalStatement
-        | returnStatement
-        | returnVoidStatement;
+block
+    : LBRACE statement* RBRACE;
 
-storeStatement: STORE REGISTER value;
-popAndStoreinRegisterStatement: PSR REGISTER;
-loadStatement: LOAD REGISTER;
-loadFromConstantStatement: LFC ID;
-pushStatement: PUSH value;
-popStatement: POP;
-arithmeticStatement: ADD | SUBTRACT | MULTIPLY | DIVIDE;
-compareStatement: CMP_EQ | CMP_NE | CMP_LT | CMP_LE | CMP_GT | CMP_GE;
-conditionalStatement :
-                    IF COLON ifStatements+=statement* END
-                    | IF COLON ifStatements+=statement* ELSE COLON elseStatements+=statement* END;
-loopStatement :
-            LOOP COLON
-                (('INIT') COLON initStatements+=statement*)?
-                ('COND') COLON condStatements+=statement*
-                ('BODY') COLON bodyStatements+=statement*
-                (('UPD') COLON updateStatemts+=statement*) ?
-                END;
-printStatement: PRINT;
-callStatement: CALL ID INTEGER;
-callExternalStatement: CALLE ID ID INTEGER;
-returnStatement: RETURN INTEGER;
-returnVoidStatement: RETURN_VOID;
+expression
+    : relationalExpression
+    ;
 
-value :
-        INTEGER #IntgerLiteral
-        | LONG #LongLiteral
-        | FLOAT #FloatLiteral
-        | DOUBLE #DoubleLiteral
-        | CHARACTER #CharLiteral
-        | STRING #StringLiteral
-        | BOOLEAN # BooleanLiteral;
+relationalExpression
+    : additiveExpression ((LT | GT | LE | GE | EQ | NE) additiveExpression)*
+    ;
+
+additiveExpression
+    : multiplicativeExpression ((ADD | SUB) multiplicativeExpression)*
+    ;
+
+multiplicativeExpression
+    : primaryExpression ((MUL | DIV | MOD) primaryExpression)*
+    ;
+
+primaryExpression
+    : Identifier
+    | Number
+    | LPAREN expression RPAREN
+    ;
+
+type
+    : (primitiveType | Identifier) (LBRACK RBRACK)*
+    ;
+
+primitiveType
+    : INT
+    | FLOAT
+    | DOUBLE
+    | BOOLEAN
+    | STRING
+    | CHAR
+    | VOID
+    ;
+
+// =========================
+// Lexer Rules
+// =========================
+
+FUN: 'fun';
+INT     : 'int';
+FLOAT   : 'float';
+DOUBLE  : 'double';
+BOOLEAN : 'bool';
+STRING  : 'str';
+CHAR    : 'char';
+VOID    : 'void';
+
+// Identifiers
+Identifier
+    : [a-zA-Z_] [a-zA-Z0-9_]*
+    ;
+
+// Numbers
+Number
+    : [0-9]+ ('.' [0-9]+)?
+    ;
+
+// Relational operators
+LE : '<=';
+GE : '>=';
+EQ : '==';
+NE : '!=';
+
+LT : '<';
+GT : '>';
+
+// Arithmetic operators
+ADD : '+';
+SUB : '-';
+MUL : '*';
+DIV : '/';
+MOD : '%';
+
+// Parentheses
+LPAREN : '(';
+RPAREN : ')';
 
 
-FUN: 'FUN';
-CMP_EQ: 'CMP_EQ';
-CMP_NE: 'CMP_NE';
-CMP_LT: 'CMP_LT';
-CMP_LE: 'CMP_LE';
-CMP_GT: 'CMP_GT';
-CMP_GE: 'CMP_GE';
-IF: 'JIZ' | 'JNZ';
-ELSE: 'ELSE';
-LOOP: 'LOOP';
-END: 'END';
-STORE: 'STORE';
-PSR: 'PSR';
-LOAD: 'LOAD';
-LFC: 'LFC';
-PUSH: 'PUSH';
-POP: 'POP';
-CALL: 'CALL';
-CALLE: 'CALLE';
-PRINT: 'PRINT';
-RETURN: 'RETURN';
-RETURN_VOID: 'RETURN_VOID';
-REGISTER: 'R' ([0-9]| [1-9][0-9]| '1'[0-9][0-9]| '2'[0-4][0-9]| '25'[0-5]);
-BOOLEAN : 'true'| 'false';
-DOUBLE: [0-9]+ '.' [0-9]+;
-FLOAT: [0-9]+ '.' [0-9]+ 'F';
-LONG: [0-9]+ 'L';
-INTEGER: [0-9]+;
-CHARACTER: '\'' . '\'';
-ADD: 'ADD';
-SUBTRACT: 'SUB';
-MULTIPLY: 'MUL';
-DIVIDE: 'DIV';
-STRING: '"' .*? '"';
+RBRACE: '}';
+LBRACE: '{';
 COLON: ':';
-ID: [a-zA-Z_][a-zA-Z0-9_]*;
-WS : [ \t\r\n]+ -> skip;
+COMMA: ',';
+LBRACK: '[';
+RBRACK: ']';
+
+// Whitespace
+WS
+    : [ \t\r\n]+ -> skip
+    ;
+
+// Comments
+LINE_COMMENT
+    : '//' ~[\r\n]* -> skip
+    ;
+
+BLOCK_COMMENT
+    : '/*' .*? '*/' -> skip
+    ;

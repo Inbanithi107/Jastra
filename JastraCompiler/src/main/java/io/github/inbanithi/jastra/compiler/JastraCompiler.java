@@ -13,11 +13,13 @@ import org.antlr.v4.runtime.tree.ParseTree;
 
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.HashMap;
 
 public class JastraCompiler {
 
-    public static void main(String[] args) {
+    /*public static void main(String[] args) {
         String filename = args[0];
         try (FileReader reader = new FileReader(Paths.get(filename).toFile())) {
             String source = reader.readAllAsString();
@@ -36,6 +38,19 @@ public class JastraCompiler {
         } catch (IOException e) {
             e.printStackTrace();
         }
+    }*/
+
+    public static void main(String[] args) throws IOException {
+        String filename = args[0];
+        String source = Files.readString(Paths.get(filename));
+        CharStream input = CharStreams.fromString(source);
+        JastraLexer lexer = new JastraLexer(input);
+        CommonTokenStream tokens = new CommonTokenStream(lexer);
+        JastraParser parser = new JastraParser(tokens);
+        ParseTree tree = parser.program();
+        ModuleBuilder builder = new ModuleBuilder("fg", new HashMap<>());
+        MetaBuilder meta = new MetaBuilder();
+        meta.visit(tree);
     }
 
 }
