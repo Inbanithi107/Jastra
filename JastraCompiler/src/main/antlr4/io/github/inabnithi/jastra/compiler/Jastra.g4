@@ -4,13 +4,25 @@ program :
         statement*;
 
 statement:
-        functionDeclrationStatement
+        importStatement
+        | functionDeclrationStatement
+        | returnStatement
+        | variableDeclrationStatement
+        | assignmentStatement
         | expression
         ;
+importStatement:
+            IMPORT Identifier (DOT Identifier)* (AS Identifier)? ;
 
 functionDeclrationStatement:
                         FUN Identifier LPAREN parameterList? RPAREN
                                  (COLON type)? block;
+returnStatement:
+        RETURN (Identifier (COMMA Identifier)*)?;
+variableDeclrationStatement:
+        VAR Identifier EQUAL expression;
+assignmentStatement:
+        Identifier EQUAL expression;
 parameterList
     : parameter (COMMA parameter)*;
 
@@ -38,7 +50,13 @@ multiplicativeExpression
 
 primaryExpression
     : Identifier
-    | Number
+    | INTEGER_LITERAL
+    | LONG_LITERAL
+    | FLOAT_LITERAL
+    | DOUBLE_LITERAL
+    | CHAR_LITERAL
+    | STRING_LITERAL
+    | BOOLEAN_LITERAL
     | LPAREN expression RPAREN
     ;
 
@@ -61,6 +79,10 @@ primitiveType
 // =========================
 
 FUN: 'fun';
+VAR: 'var';
+IMPORT: 'import';
+AS: 'as';
+RETURN: 'return';
 INT     : 'int';
 FLOAT   : 'float';
 DOUBLE  : 'double';
@@ -68,6 +90,35 @@ BOOLEAN : 'bool';
 STRING  : 'str';
 CHAR    : 'char';
 VOID    : 'void';
+BOOLEAN_LITERAL
+    : 'true' | 'false'
+    ;
+
+FLOAT_LITERAL
+    : [0-9]+ '.' [0-9]+ [fF]
+    ;
+
+DOUBLE_LITERAL
+    : [0-9]+ '.' [0-9]+ ([dD])?
+    ;
+
+LONG_LITERAL
+    : [0-9]+ [lL]
+    ;
+
+INTEGER_LITERAL
+    : [0-9]+
+    ;
+
+CHAR_LITERAL
+    : '\'' ( '\\' . | ~['\\\r\n] ) '\''
+    ;
+
+STRING_LITERAL
+    : '"' ( '\\' . | ~["\\\r\n] )* '"'
+    ;
+EQUAL   : '=';
+DOT : '.';
 
 // Identifiers
 Identifier
@@ -75,8 +126,14 @@ Identifier
     ;
 
 // Numbers
-Number
-    : [0-9]+ ('.' [0-9]+)?
+NUMBER
+    : INTEGER_LITERAL
+    | LONG_LITERAL
+    | FLOAT_LITERAL
+    | DOUBLE_LITERAL
+    | CHAR_LITERAL
+    | STRING_LITERAL
+    | BOOLEAN_LITERAL
     ;
 
 // Relational operators

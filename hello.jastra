@@ -1,8 +1,13 @@
+import std.io as system
+import std.java
 fun checker(a: int, b: int): void {
-
+    var a = 20
+    var b = a
+    return a,b
 }
 
 fun main(): void {
-
+    var a = 65
+    return
 }
 

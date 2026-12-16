@@ -2,36 +2,10 @@ package io.github.inbanithi.jastra.compiler.visitor;
 
 import io.github.inabnithi.jastra.compiler.JastraBaseVisitor;
 import io.github.inabnithi.jastra.compiler.JastraParser;
-import io.github.inbanithi.jastra.assembler.file.JastraFile;
-import io.github.inbanithi.jastra.assembler.function.FunctionBuilder;
-import io.github.inbanithi.jastra.specification.core.Constant;
-import io.github.inbanithi.jastra.specification.core.ConstantType;
+import io.github.inbanithi.jastra.compiler.core.Environment;
 import io.github.inbanithi.jastra.specification.core.Value;
-import io.github.inbanithi.jastra.specification.function.JastraFunction;
 
-import java.util.HashMap;
-import java.util.Map;
-
-public class ModuleBuilder extends JastraBaseVisitor<Object> {
-
-    private JastraFile file;
-
-    private FunctionBuilder func;
-
-    private Map<String,Integer> functions;
-
-    private Map<String, Integer> constants = new HashMap<>();
-
-    private int constantIndexer;
-
-    public ModuleBuilder(String name, Map<String,Integer> map) {
-        file = new JastraFile(name);
-        functions = map;
-    }
-
-    public JastraFile getFile(){
-        return file;
-    }
+public class ExpressionVisitor extends JastraBaseVisitor<Object> {
 
     @Override
     public Object visitRelationalExpression(JastraParser.RelationalExpressionContext ctx) {
@@ -40,9 +14,12 @@ public class ModuleBuilder extends JastraBaseVisitor<Object> {
             String operator = ctx.getChild(2*i-1).getText();
             visit(ctx.additiveExpression(i));
             switch (operator) {
-                case "<" -> System.out.println("cmp_lt");
-                case ">" -> System.out.println("cmp_gt");
-                case "==" -> System.out.println("cmp_eq");
+                case "<" -> Environment.func.cmpLt();
+                case ">" -> Environment.func.cmpGt();
+                case "==" -> Environment.func.cmpEq();
+                case "<=" -> Environment.func.cmpLeq();
+                case ">=" -> Environment.func.cmpGeq();
+                case "!=" -> Environment.func.cmpNeq();
                 default -> throw new RuntimeException("Unknown operator: " + operator);
             };
         }
@@ -56,8 +33,8 @@ public class ModuleBuilder extends JastraBaseVisitor<Object> {
             String operator = ctx.getChild(2*i-1).getText();
             visit(ctx.multiplicativeExpression(i));
             switch (operator) {
-                case "+" -> System.out.println("add");
-                case "-" -> System.out.println("sub");
+                case "+" -> Environment.func.add();
+                case "-" -> Environment.func.subtract();
                 default -> throw new RuntimeException("Unknown operator: " + operator);
             };
         }
@@ -71,8 +48,8 @@ public class ModuleBuilder extends JastraBaseVisitor<Object> {
             String operator = ctx.getChild(2*i-1).getText();
             visit(ctx.primaryExpression(i));
             switch (operator) {
-                case "*" -> System.out.println("mul");
-                case "/" -> System.out.println("divide");
+                case "*" -> Environment.func.multiply();
+                case "/" -> Environment.func.divide();
                 case "%" -> System.out.println("mod");
                 default -> throw new RuntimeException("Unknown operator: " + operator);
             };
@@ -82,15 +59,48 @@ public class ModuleBuilder extends JastraBaseVisitor<Object> {
 
     @Override
     public Object visitPrimaryExpression(JastraParser.PrimaryExpressionContext ctx) {
-        if (ctx.Number()!=null){
-            System.out.println("push "+ctx.Number().getText());
+        Value value = null;
+        if (ctx.INTEGER_LITERAL() != null) {
+            value = Value.ofInt(Integer.parseInt(ctx.getText()));
         }
-        else if (ctx.Identifier()!=null){
-            System.out.println("load "+ctx.Identifier().getText());
+
+        if (ctx.LONG_LITERAL() != null) {
+            value = Value.ofLong(Long.parseLong(ctx.getText().replaceAll("[lL]$", "")));
         }
-        else {
+
+        if (ctx.FLOAT_LITERAL() != null) {
+            value = Value.ofFloat(Float.parseFloat(ctx.getText().replaceAll("[fF]$", "")));
+        }
+
+        if (ctx.DOUBLE_LITERAL() != null) {
+            value = Value.ofDouble(Double.parseDouble(ctx.getText().replaceAll("[dD]$", "")));
+        }
+
+        if (ctx.BOOLEAN_LITERAL() != null) {
+            String val = ctx.getText();
+            value = Value.ofBoolean(val.equals("true"));
+        }
+
+        if (ctx.CHAR_LITERAL() != null) {
+            value = Value.ofChar(ctx.getText().charAt(1));
+        }
+
+        if (ctx.STRING_LITERAL() != null) {
+            String val = ctx.getText();
+            value = Value.ofString(val.substring(1, val.length()-1));
+        }
+
+        if (ctx.Identifier() != null) {
+            Environment.func.load(Environment.currFunc.table.getVariable(ctx.Identifier().getText()));
+            return null;
+        }
+
+        if (ctx.expression() != null) {
             visit(ctx.expression());
+            return null;
         }
+
+        Environment.func.push(value);
 
         return null;
     }

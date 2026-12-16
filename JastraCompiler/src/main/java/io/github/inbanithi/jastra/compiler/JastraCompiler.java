@@ -4,18 +4,18 @@ import io.github.inabnithi.jastra.compiler.JastraLexer;
 import io.github.inabnithi.jastra.compiler.JastraParser;
 import io.github.inbanithi.jastra.assembler.file.JastraFile;
 import io.github.inbanithi.jastra.assembler.writer.Assembler;
+import io.github.inbanithi.jastra.compiler.core.Environment;
 import io.github.inbanithi.jastra.compiler.visitor.MetaBuilder;
+import io.github.inbanithi.jastra.compiler.visitor.ExpressionVisitor;
 import io.github.inbanithi.jastra.compiler.visitor.ModuleBuilder;
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.tree.ParseTree;
 
-import java.io.FileReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
-import java.util.HashMap;
 
 public class JastraCompiler {
 
@@ -48,9 +48,14 @@ public class JastraCompiler {
         CommonTokenStream tokens = new CommonTokenStream(lexer);
         JastraParser parser = new JastraParser(tokens);
         ParseTree tree = parser.program();
-        ModuleBuilder builder = new ModuleBuilder("fg", new HashMap<>());
+        Environment.metaData.file = new JastraFile(filename.substring(0, filename.lastIndexOf(".")));
         MetaBuilder meta = new MetaBuilder();
         meta.visit(tree);
+        Environment.metaData.functions = meta.functions;
+        ModuleBuilder builder = new ModuleBuilder();
+        builder.visit(tree);
+        Assembler assembler = new Assembler();
+        assembler.assemble(Environment.metaData.file);
     }
 
 }
